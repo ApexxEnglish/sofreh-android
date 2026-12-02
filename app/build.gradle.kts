@@ -39,7 +39,7 @@ android {
             if (ks.isNotEmpty() && file(ks).exists()) {
                 storeFile = file(ks)
                 storePassword = setting("SOFREH_KEYSTORE_PASSWORD")
-                keyAlias = setting("SOFREH_KEY_ALIAS").ifEmpty { "sofreh" }
+                keyAlias = setting("SOFREH_KEY_ALIAS").ifEmpty { "sofrechi" }
                 keyPassword = setting("SOFREH_KEY_PASSWORD").ifEmpty { setting("SOFREH_KEYSTORE_PASSWORD") }
             }
         }
