@@ -1663,8 +1663,8 @@ const TRIAL=3; /* free-trial days */
 const BZ_APP=window.SofreBazaar||null,IS_APP=!!BZ_APP;
 /* the Android build passes its settings (prices URL, assistant server) through the bridge */
 if(IS_APP&&!window.SOFRE_CFG&&BZ_APP.cfg){try{window.SOFRE_CFG=JSON.parse(BZ_APP.cfg())}catch(e){}}
-/* assistant: always on in the Claude test build; in the app only when a server is configured */
-const aiOn=()=>!IS_APP||!!(window.SOFRE_CFG&&window.SOFRE_CFG.ai);
+/* assistant: shown only when an assistant server is configured (none yet), so the web preview matches the app */
+const aiOn=()=>!!(window.SOFRE_CFG&&window.SOFRE_CFG.ai);
 const PIDS={y:'sofre_yearly',m:'sofre_monthly'};              /* product ids: create exactly these as subscriptions in Bazaar's developer panel */
 let gate=false,bzManual=false,bzWant=false,bzNone=false;
 const subActive=()=>!!(S&&S.sub&&S.sub.p);
