@@ -1769,7 +1769,7 @@ function payHTML(gm){
    <p class="pwnote">پرداخت از طریق کافه‌بازار، <button type="button" class="pwlink" id="restore">بازیابی خرید</button><br><a class="pwlink" href="privacy.html" target="_blank" rel="noopener">حریم خصوصی و قوانین</a>${IS_APP?'':'<br>نسخه نمایشی: پرداخت هنوز به کافه‌بازار وصل نشده و پولی کم نمی‌شه.'}</p></div>`;
 }
 const OBS=[
- {id:'welcome',logo:true,cta:'بزن بریم',h:'به سفره‌چی خوش اومدی.',s:'منوی هفته و فهرست خرید خانواده، با قیمت واقعی و تاریخ‌دار؛ هیچ قیمتی حدسی نیست.',b:heroHTML,skip:true},
+ {id:'welcome',logo:true,cta:'بزن بریم',h:'به سفره‌چی خوش اومدی.',s:'منوی هفته و فهرست خرید خانواده، با قیمت واقعی و تاریخ‌دار؛ هیچ قیمتی حدسی نیست.',b:heroHTML},
  {id:'name',cta:'ادامه',h:'اسمت چیه؟',s:'که منو رو مخصوص خودت بچینیم.',b:()=>`<input class="obin" id="obname" value="${esc(S.name)}" placeholder="اسم کوچک" autocomplete="given-name" aria-label="اسم">`},
  {id:'city',cta:'ادامه',h:'کجا زندگی می‌کنی؟',s:'برنامه برای همه‌جای ایرانه. اگه بخوای، شهرت رو هم انتخاب کن.',b:()=>opt('data-city','iran','🗺️','همه‌جای ایران',S.city==='iran','قیمت فروشگاه‌های سراسری و اینترنتی')+`<p class="obsub">یا شهرت رو انتخاب کن (اختیاری)</p><div class="chips citych">${CITY_L.map(([k,n])=>`<button type="button" class="chip ${S.city===k?'on':''}" data-city="${k}" aria-pressed="${S.city===k}">${n}</button>`).join('')}</div>`+cityHint()},
  {id:'area',cta:'ادامه',h:'کدوم منطقه‌ی تهرانی؟',s:'میدون‌های نزدیکت رو نشونت می‌دیم. اگه شماره منطقه رو نمی‌دونی، اسم محله‌ات رو بنویس.',b:areaHTML,need:()=>S.zone>0,later:true,teh:true},
