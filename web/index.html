@@ -159,7 +159,7 @@ nav.tabs button.on{color:var(--red);font-weight:500}
 .opt .ck svg{width:15px;height:15px}
 .opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt.on .ck{background:var(--ink);border-color:var(--ink);color:var(--cr)}
-.opt.fixed{opacity:.7}
+.opt.fixed{cursor:default}
 .opt.row .stp{direction:ltr}
 .obhint{font-size:14px;color:var(--mut);margin:4px 0 12px}
 .bigv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
@@ -645,6 +645,10 @@ nav.tabs{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6
 .sti.on{background:#fff8e1}
 .sti .dur{color:#2d6a9f}
 }
+/* small phones: the payment screen scrolls as one page instead of squeezing the timeline into a sliver */
+@media (max-height:720px){.panel.ob.pw .obscroll{flex:none;overflow:visible}.panel.ob.pw{overflow-y:auto}.pwlogo .lg{width:60px;height:60px;border-radius:16px}.pwh{font-size:20px;margin-bottom:8px}}
+/* notices sit at the top while a full-screen sheet is open, so they never cover its buttons */
+.sheet:not([hidden])+.toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -1796,7 +1800,7 @@ function renderOb(){
   if(st.auto){const lis=p.querySelectorAll('.gsteps li');lis.forEach((li,j)=>setTimeout(()=>li.classList.add('on'),250+j*420));
     setTimeout(()=>{if(ob===null||OBS[ob].id!=='gen')return;sync();S.weekStart=nextSat();S.plan=gen(S,null);S.ck={};S.example=false;save();obNext(1)},2200)}
 }
-const obSkip=st=>st&&((st.teh&&S.city!=='tehran')||(st.id==='near'&&!S.zone)||(IS_APP&&st.id==='remind')||(IS_APP&&st.pay&&subActive()));
+const obSkip=st=>st&&((st.teh&&S.city!=='tehran')||(st.id==='near'&&!S.zone)||(st.id==='remind')||(IS_APP&&st.pay&&subActive()));
 function obNext(dir){let n=ob+dir;while(obSkip(OBS[n]))n+=dir;if(n<0)return;if(n>=OBS.length){closeSheet();tab='menu';render();toast(S.name?'منوت آماده‌ست، '+S.name:'منوت آماده‌ست');return}ob=n;renderOb();$('#panel').scrollTop=0}
 function closeSheet(){$('#sheet').hidden=true;ob=null;save()}
 function afterField(keepPlan){save();if(ob!==null)renderOb();else{renderTop();renderAyar();if(!keepPlan)planChanged()}}
