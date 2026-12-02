@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # to publish the APKs on the Releases page
 
 jobs:
   build:
@@ -60,9 +60,28 @@ jobs:
         run: |
           mkdir -p out
           V="1.0.${GITHUB_RUN_NUMBER}"
-          cp app/build/outputs/apk/release/*.apk "out/sofrechi-${V}-cafebazaar.apk"
+          if [ -n "$SOFREH_KEYSTORE" ]; then R="cafebazaar"; else R="cafebazaar-UNSIGNED"; fi
+          cp app/build/outputs/apk/release/*.apk "out/sofrechi-${V}-${R}.apk"
           cp app/build/outputs/apk/debug/*.apk "out/sofrechi-${V}-test.apk"
           ls -la out
+
+      - name: Check the APKs
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in out/*.apk; do
+            echo "== $f"
+            "$BT/aapt" dump badging "$f" | grep -E "^package|application-label:|sdkVersion|targetSdkVersion"
+            echo "web files inside: $(unzip -l "$f" | grep -c 'assets/www/')"
+            "$BT/apksigner" verify --print-certs "$f" 2>/dev/null | grep -E "certificate (DN|SHA-256)" || echo "not signed"
+          done
+
+      - name: Publish the APKs on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${GITHUB_RUN_NUMBER}"
+          gh release create "v$V" out/*.apk --prerelease --title "سفره‌چی $V" \
+            --notes "test.apk: install on your phone to try it. cafebazaar.apk: signed copy to upload to Cafe Bazaar."
 
       - uses: actions/upload-artifact@v4
         with:
