@@ -72,6 +72,7 @@ jobs:
             echo "== $f"
             "$BT/aapt" dump badging "$f" | grep -E "^package|application-label:|sdkVersion|targetSdkVersion"
             echo "web files inside: $(unzip -l "$f" | grep -c 'assets/www/')"
+            if unzip -p "$f" 'classes*.dex' | grep -aq "MIHNMA0GCSqGSIb3DQEB"; then echo "Bazaar RSA key: inside"; else echo "Bazaar RSA key: MISSING"; fi
             "$BT/apksigner" verify --print-certs "$f" 2>/dev/null | grep -E "certificate (DN|SHA-256)" || echo "not signed"
           done
 

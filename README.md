@@ -16,7 +16,7 @@ The version code goes up by one on every build, as Cafe Bazaar requires.
 | Name | Kind | What |
 |---|---|---|
 | `SOFREH_KEYSTORE_BASE64`, `SOFREH_KEYSTORE_PASSWORD`, `SOFREH_KEY_ALIAS`, `SOFREH_KEY_PASSWORD` | secrets | Signing key. **Keep your own backup of the .jks file and passwords: without them you can never update the app on Cafe Bazaar.** |
-| `BAZAAR_RSA` | secret | Cafe Bazaar developer panel → your app → In-app payments → RSA key. Until it is set, purchases are not signature-checked. |
+| `BAZAAR_RSA` | in `gradle.properties` | Cafe Bazaar RSA key (public, so it lives in the repo). A secret with the same name would override it. |
 | `PRICES_URL` | variable | Full URL of a `prices.json` hosted somewhere reachable inside Iran. Empty = the prices bundled in the app. |
 | `AI_URL` | variable | Assistant server in Iran. Empty = the assistant is hidden. |
 
