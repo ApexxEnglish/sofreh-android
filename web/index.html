@@ -1657,7 +1657,7 @@ const CITY_N=Object.fromEntries(CITY_L);
 const cityOpts=()=>`<option value="iran"${S.city==='iran'?' selected':''}>همه‌جای ایران</option>`+CITY_L.map(([k,n])=>`<option value="${k}"${S.city===k?' selected':''}>${n}</option>`).join('');
 const cityHint=()=>S.city==='tehran'?'<p class="obhint">برای تهران نرخ‌نامه رسمی میادین رو داریم؛ قدم بعد میدون‌های نزدیکت رو نشونت می‌دیم.</p>':'';
 /* proposed prices for the Cafe Bazaar subscription: a business decision, not market data */
-const PLAN={y:{n:'سالانه',p:1490000},m:{n:'ماهانه',p:299000},f:{n:'خانوادگی',p:1990000}};
+const PLAN={y:{n:'سالانه',p:1299000},m:{n:'ماهانه',p:299000},f:{n:'خانوادگی',p:1990000}};
 const TRIAL=3; /* free-trial days */
 /* ---------- Cafe Bazaar build: the Android app (android/) injects window.SofreBazaar. Same web code, no demo notes there. ---------- */
 const BZ_APP=window.SofreBazaar||null,IS_APP=!!BZ_APP;

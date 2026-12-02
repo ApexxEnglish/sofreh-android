@@ -22,7 +22,7 @@ The version code goes up by one on every build, as Cafe Bazaar requires.
 
 ## Subscriptions to create in the Cafe Bazaar panel
 Exactly these product ids (they are in `web/index.html`, `PIDS`):
-- `sofre_yearly` — سالانه, 1,490,000 toman
+- `sofre_yearly` — سالانه, 1,299,000 toman
 - `sofre_monthly` — ماهانه, 299,000 toman
 
 ## Changing the app
