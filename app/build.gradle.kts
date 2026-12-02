@@ -6,7 +6,8 @@ plugins {
 /* Settings come from environment variables (GitHub secrets/variables) or ~/.gradle/gradle.properties.
    Nothing secret is stored in this repository. */
 fun setting(name: String): String =
-    (System.getenv(name) ?: (project.findProperty(name) as String?) ?: "").trim()
+    // GitHub passes an empty string for a secret/variable that isn't set, so blank counts as "not set"
+    (System.getenv(name)?.takeIf { it.isNotBlank() } ?: (project.findProperty(name) as String?) ?: "").trim()
 
 fun asJavaString(v: String) = "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
