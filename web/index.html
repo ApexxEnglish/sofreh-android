@@ -775,6 +775,7 @@ const DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهار
 const DISLIKE=[['badenjan','بادمجان'],['gharch','قارچ'],['mahi','ماهی'],['kashk','کشک'],['kadoo','کدو'],['loobiaghermez','لوبیا'],['sir','سیر'],['lapeh','لپه']];
 const POT=[0,3],SIN=[2,5,6];
 const KEY='sofre-haftegi-tehran-v1';
+const SUPPORT='sofrechi.app@gmail.com';   /* shown in Settings and the privacy page (Cafe Bazaar requires a contact address) */
 
 /* ---------- Prices (toman). Every number below comes from a dated public source; nothing is guessed.
    The same data ships as prices.json: at start-up the app swaps it in when that file is newer (weekly update, no new release). ---------- */
@@ -1430,7 +1431,7 @@ function renderAyar(){
   ${IS_APP?subBox():`<div class="fld"><b>اعلان‌ها</b><label class="tog"><input type="checkbox" id="notif" ${S.notif?'checked':''}>هر هفته که نرخ‌نامه تازه میادین اومد خبرم کن</label></div>`}
   <div class="acts" style="margin-top:16px"><button class="btn pri" type="button" id="regen3">با این تنظیمات یه هفته جدید بچین</button></div>
   ${IS_APP?'':`<div class="fam"><b>👨‍👩‍👧 طرح خانوادگی</b><p>یه اشتراک برای همه گوشی‌های خونه: فهرست خرید مشترک، هر کی هر چی خرید تیکش رو می‌زنه. قیمت پیشنهادی: سالی ${tmShort(PLAN.f.p)} تومان برای ۵ نفر.</p><button class="btn sm" type="button" data-share-fam>خانواده رو دعوت کن</button></div>`}
-  <div class="fld"><b>پیشنهادی داری یا مشکلی دیدی؟</b><textarea id="idea" rows="3" placeholder="هر چی دوست داری تو سفره باشه برامون بنویس" aria-label="پیشنهاد"></textarea><button class="btn sm" type="button" id="ideaok" style="margin-top:8px">بفرست</button>${S.ideas.length?`<p style="margin-top:8px">${nf(S.ideas.length)} پیشنهاد فرستادی؛ تو نسخه اصلی مستقیم به دست تیم می‌رسه.</p>`:''}</div>
+  <div class="fld"><b>پیشنهادی داری یا مشکلی دیدی؟</b><textarea id="idea" rows="3" placeholder="هر چی دوست داری تو سفره باشه برامون بنویس" aria-label="پیشنهاد"></textarea><button class="btn sm" type="button" id="ideaok" style="margin-top:8px">با ایمیل بفرست</button><p style="margin-top:8px">پشتیبانی: <a href="mailto:${SUPPORT}" dir="ltr">${SUPPORT}</a></p></div>
   <div class="box">${IS_APP?'اطلاعاتت فقط روی همین گوشی می‌مونه. منبع قیمت‌ها:':'<b>این یه نسخه آزمایشیه.</b> پرداخت نداره و اطلاعاتت فقط روی همین گوشی می‌مونه. دستیار هم فعلاً آزمایشیه؛ تو نسخه اصلی روی سروری داخل ایران کار می‌کنه. منبع قیمت‌ها:'}<ul>
   <li>نرخنامه سازمان مدیریت میادین میوه و تره‌بار شهرداری تهران (${SRC.mayadin.d})</li>
   <li>طرح تورم صفر شهرداری تهران: برنج، گوشت منجمد، حبوبات، روغن، ماکارونی، سویا، خرما و از ۱ آذر رب و پنیر. قیمت ثابت از ۷ مهر تا ۷ فروردین ۱۴۰۶، فقط با کد ملی و سهمیه خانوار، در ۱۰۸ میدون (همه میدون‌های اصلی این برنامه)، ۱۸ فروشگاه شهروند و اپ شهرزاد. بیشتر از سهمیه، قیمت آزاد حساب می‌شه. تو شهرهای دیگه این قیمت‌ها حساب نمی‌شن.</li>
@@ -2005,7 +2006,7 @@ document.addEventListener('click',e=>{
   if(t.id==='copy'||t.id==='hcopy'){const txt=t.id==='hcopy'?$('.ltxt').textContent:listText();copyText(txt).then(()=>toast('فهرست کپی شد'),()=>toast('کپی نشد'));return}
   if(t.id==='share'){const txt=listText();if(BZ_APP&&BZ_APP.share){BZ_APP.share('فهرست خرید',txt);return}if(navigator.share)navigator.share({title:'فهرست خرید',text:txt}).catch(()=>{});elsecopyText(txt).then(()=>toast('این مرورگر اشتراک‌گذاری نداره؛ فهرست کپی شد'),()=>toast('کپی نشد'));return}
   if(t.id==='restore'){if(IS_APP){bzManual=true;try{BZ_APP.restore()}catch(e){bzManual=false}}else toast('تو نسخه اصلی، اشتراکت از حساب کافه‌بازار برمی‌گرده');return}
-  if(t.id==='ideaok'){const v=$('#idea').value.trim();if(!v)return;S.ideas.push({t:v.slice(0,500),at:Date.now()});save();renderAyar();toast('مرسی! به دستمون رسید');return}
+  if(t.id==='ideaok'){const v=$('#idea').value.trim();if(!v)return;S.ideas.push({t:v.slice(0,500),at:Date.now()});save();renderAyar();location.href='mailto:'+SUPPORT+'?subject='+encodeURIComponent('پیشنهاد برای سفره‌چی')+'&body='+encodeURIComponent(v);return}
   if(t.id==='wipe'){if(!delArm){delArm=true;renderAyar();setTimeout(()=>{delArm=false;if(tab==='ayar')renderAyar()},5000);return}try{localStorage.removeItem(KEY)}catch(e){}delArm=false;S=defaults();sync();S.plan=gen(S,null);tab='menu';render();ob=0;renderOb();$('#sheet').hidden=false;return}
   if(t.id==='aigo'){aiGo();return}
   if(t.id==='aiadd'){addAIDish();return}
