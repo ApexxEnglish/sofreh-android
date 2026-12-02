@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- same cream as the app's background (--bg) -->
+    <color name="bg">#F3F1EA</color>
+    <color name="brand">#D8432A</color>
+    <color name="ic_bg">#FCF4EE</color>
+</resources>

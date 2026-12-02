@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>سفره‌چی · به‌روزرسانی قیمت‌ها</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#15120f);--card:light-dark(#fff,#221c18);--ink:light-dark(#1d1915,#f3ede6);--mut:light-dark(#6f665d,#b3a99f);--line:light-dark(#e4ded3,#3a322b);--red:#d8432a;--leaf:light-dark(#2f7d3b,#7cc788);--warn:light-dark(#fff3d6,#3a2f12)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 14px 120px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0}
+p{color:var(--mut);margin:4px 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+.hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.hd input{width:150px}
+table{width:100%;border-collapse:collapse}th{font-size:12.5px;color:var(--mut);text-align:start;font-weight:500;padding:4px}
+td{padding:4px;border-top:1px dashed var(--line);vertical-align:middle}
+input,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 8px;width:100%}
+input.num{direction:ltr;text-align:left;width:130px}input.chg{background:var(--warn);border-color:#d49a1a}input.bad{border-color:var(--red)}
+td small{display:block;color:var(--mut);font-size:12px}button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}button.x{padding:4px 10px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{font-size:13.5px;margin:6px 0}.msg.no{color:var(--red)}.msg.ok{color:var(--leaf)}
+.gap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.gap label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+@media(max-width:640px){.note-col,.date-col{display:none}input.num{width:105px}}
+</style>
+</head>
+<body>
+<main>
+<h1>به‌روزرسانی هفتگی قیمت‌ها</h1>
+<p>هر هفته که نرخ‌نامه تازه میادین اومد، فقط عددهای عوض‌شده رو بنویس، تاریخ رو درست کن و <b>prices.json</b> رو دانلود کن و جای فایل قبلی روی سرور بذار. اپ خودش موقع باز شدن قیمت‌های تازه رو برمی‌داره. قیمت‌ها به <b>تومان</b> و برای هر کیلو، هر لیتر یا هر عدد هستن (ستون «واحد»). هر عددی که بیشتر از ۴۰٪ با قبلی فرق کنه زرد می‌شه تا اشتباه تایپی نره تو اپ.</p>
+<div class="card"><div class="hd"><button type="button" id="reload">خوندن prices.json از سرور</button><label><button type="button" onclick="this.nextElementSibling.click()">باز کردن فایل از گوشی/کامپیوتر</button><input type="file" id="file" accept="application/json,.json" hidden></label></div><div id="msg" class="msg"></div></div>
+<div id="app"></div>
+</main>
+<div class="bar"><button type="button" class="pri" id="dl">دانلود prices.json</button><button type="button" id="cp">کپی JSON</button></div>
+<script>
+(function(){
+'use strict';
+let J=null,O=null;const $=s=>document.querySelector(s);
+const UNIT={g:'هر کیلو',ml:'هر لیتر',adad:'هر عدد'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const fa2en=v=>String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,'');
+const msg=(t,c)=>{const m=$('#msg');m.textContent=t;m.className='msg '+(c||'')};
+function load(j,from){
+  if(!j||!j.src||!j.names){msg('این فایل prices.json سفره نیست.','no');return}
+  J=j;O=JSON.parse(JSON.stringify(j));render();msg('قیمت‌ها از '+from+' خونده شد · آخرین به‌روزرسانی: '+new Date(j.at).toLocaleString('fa-IR'),'ok');
+}
+function render(){
+  const tz=J.tzMark;let h=`<div class="card"><h2>فاصله قیمت میدون و مغازه (گزارش هفتگی بانک مرکزی)</h2><p>قیمت «مغازه محل» از روی همین درصدها ساخته می‌شه. اگه بانک مرکزی عدد تازه داد، اینجا عوضش کن.</p><div class="gap">`+
+   Object.entries({veg:'سبزی و صیفی',morgh:'مرغ',tokhm:'تخم‌مرغ'}).map(([k,n])=>`<label>${n} (٪)<input class="num" data-gap="${k}" value="${J.gap[k][0]}"></label><label>تاریخ گزارش<input data-gapd="${k}" value="${esc(J.gap[k][1])}"></label>`).join('')+
+   `<label>پایان طرح تورم صفر<input type="date" id="tzEnd" value="${J.tzEnd.slice(0,10)}"></label></div></div>`;
+  for(const id in J.src){const s=J.src[id],keys=Object.keys(s.p),free=Object.keys(J.names).filter(k=>!keys.includes(k));
+    h+=`<div class="card"><div class="hd"><input data-sn="${id}" value="${esc(s.n)}" style="flex:1;min-width:200px" aria-label="اسم منبع"><label>تاریخ پیش‌فرض <input data-sd="${id}" value="${esc(s.d)}"></label></div>
+    <table><thead><tr><th>قلم</th><th>قیمت (تومان)</th><th class="note-col">توضیح</th><th class="date-col">تاریخ</th>${id==='mayadin'?'<th>تورم صفر</th>':''}<th></th></tr></thead><tbody>`+
+    keys.map(k=>{const v=s.p[k],note=String(v[1]||''),isTz=note.includes(tz),clean=note.replace(' · '+tz,'').replace(tz,'');
+      return `<tr><td>${esc(J.names[k][0])}<small>${UNIT[J.names[k][1]]}</small></td><td><input class="num" inputmode="numeric" data-p="${id}|${k}" value="${v[0]}"></td><td class="note-col"><input data-n="${id}|${k}" value="${esc(clean)}"></td><td class="date-col"><input data-d="${id}|${k}" value="${esc(v[2]||'')}" placeholder="${esc(s.d)}"></td>${id==='mayadin'?`<td><input type="checkbox" data-tz="${id}|${k}" ${isTz?'checked':''} style="width:auto"></td>`:''}<td><button type="button" class="x" data-del="${id}|${k}" aria-label="حذف">×</button></td></tr>`}).join('')+
+    `</tbody></table><div class="hd" style="margin-top:8px"><select data-addk="${id}"><option value="">+ اضافه کردن قلم</option>${free.map(k=>`<option value="${k}">${esc(J.names[k][0])}</option>`).join('')}</select></div></div>`}
+  $('#app').innerHTML=h;mark();
+}
+function mark(){document.querySelectorAll('[data-p]').forEach(el=>{const[id,k]=el.dataset.p.split('|'),v=+fa2en(el.value),o=O.src[id]&&O.src[id].p[k]&&O.src[id].p[k][0];
+  el.classList.toggle('bad',!(v>0));el.classList.toggle('chg',!!(o&&v>0&&Math.abs(v-o)/o>0.4))})}
+function collect(){
+  const tz=J.tzMark;let bad=0;
+  document.querySelectorAll('[data-p]').forEach(el=>{const[id,k]=el.dataset.p.split('|'),v=+fa2en(el.value);if(!(v>0)){bad++;return}
+    const note=document.querySelector(`[data-n="${id}|${k}"]`).value.trim(),date=document.querySelector(`[data-d="${id}|${k}"]`).value.trim(),t=document.querySelector(`[data-tz="${id}|${k}"]`);
+    const n=t&&t.checked?(note?note+' · '+tz:tz):note;const row=[v];if(n||date)row.push(n);if(date)row.push(date);J.src[id].p[k]=row});
+  document.querySelectorAll('[data-sn]').forEach(el=>J.src[el.dataset.sn].n=el.value.trim());
+  document.querySelectorAll('[data-sd]').forEach(el=>J.src[el.dataset.sd].d=el.value.trim());
+  document.querySelectorAll('[data-gap]').forEach(el=>{const v=+fa2en(el.value);if(v>0&&v<90)J.gap[el.dataset.gap][0]=v;else bad++});
+  document.querySelectorAll('[data-gapd]').forEach(el=>J.gap[el.dataset.gapd][1]=el.value.trim());
+  const te=$('#tzEnd').value;if(te)J.tzEnd=te+'T20:30:00.000Z';
+  J.at=new Date().toISOString();return bad;
+}
+function out(){const bad=collect();if(bad){msg(bad+' تا عدد خالی یا اشتباهه (قرمز). اول درستشون کن.','no');return null}return JSON.stringify(J,null,1)}
+document.addEventListener('input',e=>{if(e.target.dataset.p)mark()});
+document.addEventListener('change',e=>{const a=e.target.dataset.addk;if(a&&e.target.value){collect();J.src[a].p[e.target.value]=[0];render()}});
+document.addEventListener('click',e=>{const d=e.target.dataset&&e.target.dataset.del;if(d){const[id,k]=d.split('|');collect();delete J.src[id].p[k];render()}});
+$('#dl').onclick=()=>{const t=out();if(!t)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='prices.json';document.body.appendChild(a);a.click();a.remove();msg('prices.json دانلود شد. حالا جای فایل قبلی روی سرور بذارش.','ok')};
+$('#cp').onclick=()=>{const t=out();if(!t)return;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('JSON کپی شد.','ok'),()=>msg('کپی نشد؛ از دکمه دانلود استفاده کن.','no'))};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>load(JSON.parse(t),'فایل '+f.name)).catch(()=>msg('فایل خونده نشد.','no'))};
+const fetchIt=()=>fetch('prices.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>load(j,'سرور')).catch(()=>msg('prices.json روی سرور پیدا نشد؛ فایل رو از گوشی/کامپیوتر باز کن.','no'));
+$('#reload').onclick=fetchIt;fetchIt();
+})();
+</script>
+</body>
+</html>
